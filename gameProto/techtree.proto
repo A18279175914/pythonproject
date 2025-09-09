@@ -1,0 +1,77 @@
+syntax = "proto3";
+package game;
+option go_package = ".;game";
+import "dtcommon.proto";
+import "game.proto";
+
+message TechTreeData {
+  int32 id = 1;            // 科技ID
+  int32 level = 2;         // 当前等级
+  int32 type = 3;          // 科技类型
+}
+
+message C2S_TECHTREE_LIST{
+
+}
+
+
+message S2C_TECHTREE_LIST{
+    ErrorCode errCode = 1;
+    repeated TechTreeData data = 2;
+}
+
+message C2S_TECHTREE_UP{
+    int32 treeId = 1;
+    bool isComplete = 2; //是否已完成
+}
+
+message S2C_TECHTREE_UP{
+    ErrorCode errCode = 1;
+    int32 treeId = 2;
+    int32 level = 3;
+    int64 startTime = 4;
+    int64 endTime = 5;
+    repeated ItemInfo items = 6;
+    bool isFinish = 7;
+}
+
+message C2S_TECHTREE_REC_UP{
+    int32 treeId = 1;
+    repeated ItemInfo items = 2;
+}
+
+message S2C_TECHTREE_REC_UP{
+    ErrorCode errCode = 1;
+    int32 treeId = 2;
+    int32 level = 3;
+    int64 endTime = 4;
+    bool isFinish = 5;
+    repeated ItemInfo items = 6; //消耗道具
+    repeated ItemInfo surplusItems = 7; //转化后剩余的道具
+}
+
+message C2S_TECHTREE_ROLLBACK{
+    int32 treeId = 1;
+}
+
+message S2C_TECHTREE_ROLLBACK{
+    ErrorCode errCode = 1;
+    int32 treeId = 2;
+}
+
+message C2S_TECHTREE_COMPLETE{
+    int32 treeId = 1;
+}
+
+message S2C_TECHTREE_COMPLETE{
+    ErrorCode errCode = 1;
+    int32 treeId = 2; //id
+    int32 level = 3; //等级 
+    repeated ItemInfo items = 4; //消耗道具
+}
+
+message S2C_TECHTREE_FINISH{
+    ErrorCode errCode = 1;
+    int32 treeId = 2;
+    int32 level = 3;
+}

@@ -1,0 +1,92 @@
+syntax = "proto3";
+package game;
+option go_package = ".;game";
+import "dtcommon.proto";
+import "game.proto";
+
+// 结算
+message C2S_CRUSADE_RES{
+    int32 is_win = 1; // 1 胜利 2 失败
+    int32 chapterId = 2;// 章节
+    int32 levelId = 3;// 关卡
+    repeated SkillUse useList = 4; // 使用技能
+    repeated SoliderBattleInfo battleInfo = 5;// 战斗数据
+    uint32 battleTime = 6;//战斗持续总时长
+    uint32 frameRate = 7;// 客户端计算的帧率 一分钟多少帧
+}
+message S2C_CRUSADE_RES{
+    ErrorCode errCode = 1; // 状态码
+    int32 status = 2;// 1 胜利 2 失败 0 作弊
+    int32 chapterId = 3;// 章节
+    int32 levelId = 4;// 关卡
+    repeated ItemInfo items = 5; // 关卡通关获得的奖励
+}
+message SkillUse{
+    uint32 useTime = 1;// 使用的时间帧
+    uint32 heroId = 2;// 使用英雄id
+    uint32 skillId = 3;// 触发的子技能id 那种永久的效果的就不需要传 例如主技能id:12、14、16、22、26 下的子技能就不需要传
+    uint32 isSelf = 4;// 1是自己队伍 0是敌方队伍
+    repeated SkillTarget targetList = 5;// 索敌的目标
+}
+
+message SkillTarget{
+    uint32 heroId = 1;//小兵或者英雄所属的英雄id
+    uint32 entryIndex = 2;//0 就代表是英雄 大于0就代表英雄小兵的按照位置的序列号
+}
+
+message SoliderBattleInfo{
+    uint32 startAttackTime = 1;//第1次普通攻击的时间帧
+    uint32 heroId = 2;// 英雄id
+    repeated uint32 dieTime = 3;//英雄的死亡时间帧，这是个数组，然后索引0是英雄的死亡时间帧，索引1，2，3就是英雄小兵的位置的序列号上实体死亡时间帧
+    SoliderPosition startAttackPosition = 4; //第一次攻击时的位置
+    repeated SoliderAttackInfo attackInfo = 5;//攻击伤害统计
+}
+message SoliderPosition{
+    float x =1;// x轴位置上的坐标
+    float y =2;// y轴位置上的坐标
+}
+message SoliderAttackInfo{
+    uint32 entryIndex = 1;//0 就代表是英雄 1代表英雄小兵
+    uint32 attackNum = 2;// 攻击次数
+    uint32 firstAttackTime = 3;// 第一次攻击这个实体的时间帧
+    uint32 hurtHeroId = 4;// 伤害的英雄
+    uint32 hurtEntryIndex = 5;//0 就代表是英雄 1代表英雄小兵
+}
+
+// 关卡进度
+message C2S_BATTLE_INFO{
+
+}
+message S2C_BATTLE_INFO{
+     ErrorCode errCode = 1; // 状态码
+    int32 chapterId = 2;// 当前章节
+    int32 levelId = 3;// 当前关卡（未通关的）
+    repeated int32  chapterReward = 4; //待领取的章节奖励列表
+    int32 onHookTime = 5; //挂机时间 (秒)
+}
+
+// 章节奖励领取
+message C2S_CHAPTER_REWARD{}
+message S2C_CHAPTER_REWARD{
+     ErrorCode errCode = 1; // 状态码
+     int32 chapterId = 2;// 当前领取的章节
+     repeated int32  chapterReward = 3; //待领取的章节奖励列表
+     repeated ItemInfo items = 4; // 章节奖励领取获得的奖励
+}
+
+// 挂机奖励详情
+message C2S_ON_HOOK_INFO{}
+message S2C_ON_HOOK_INFO{
+    ErrorCode errCode = 1; // 状态码
+    int32 onHookTime = 2; //挂机时间 (秒)
+    repeated ItemInfo items = 3; // 挂机获得的奖励
+}
+
+// 挂机奖励领取
+
+message C2S_ON_HOOK_REWARD{}
+message S2C_ON_HOOK_REWARD{
+    ErrorCode errCode = 1; // 状态码
+    int32 onHookTime = 2; //挂机时间 (秒)
+    repeated ItemInfo items = 3; // 挂机获得的奖励
+}

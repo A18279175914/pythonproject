@@ -1,0 +1,142 @@
+syntax = "proto3";
+package game;
+option go_package = ".;game";
+
+import "dtcommon.proto";
+import "game.proto";
+import "wishes.proto";
+import "resident.proto";
+import "act.proto";
+import "league.proto";
+import "sv_push.proto";
+
+// 大厅信息
+//队列扩展字段Ext的key
+enum  ExtKey{
+    ExtKeyNone = 0;
+    ExtKeyNum = 1; // 训练数量
+    ExtKeyUpId = 2; // 升级目标ID
+    ExtKeyIsAskHelp = 3; // 是否已发起帮助
+}
+
+message C2S_HOME_INFO{}
+message S2C_HOME_INFO{
+    ErrorCode errCode = 1; // 状态码
+    repeated BuildInfo builds = 2; //大厅里建筑信息
+    int32 wood = 3; // 木材
+    int32 food = 4; // 食物
+    int32 heart = 5; // 民心
+    repeated BuildQueueInfo queue = 6; // 建造队列
+    WISH_INFO wishes = 7; //民愿
+    repeated RESIDENT_INFO residents = 8;// 小人物
+    ONLINE_REWARD_DATA onlineReward = 9; //在线奖励
+    int64 serverTime = 10; // 服务器时间戳
+    repeated RedDot redDot = 11; // 红点
+    repeated VARIABLE_INFO variables = 12; //属性列表
+    LeagueInfo league = 13; //联盟
+    bool isMainUpLv = 14; //神针是否升级
+}
+message BuildToolInfo{
+    int32 toolType = 1; // 工具类型（1为工具1，2为工具2）
+    int32 toolLv = 2; // 工具等级
+}
+message BuildInfo{
+    repeated BuildToolInfo tools = 1; // 建筑携带的工具列表
+    int32 buildId = 2; // 建筑id
+    int32 buildLv = 3; // 建筑的等级
+}
+
+message BuildQueueInfo{
+    int32 type = 1; // 1 是建筑 3是军医所治疗
+    int32 id = 2; // 建筑id/工具类型
+    int64 startTime = 3; // 开始时间毫秒
+    int64 endTime = 4; // 结束时间毫秒
+    int32 level = 5; //等级
+    map<int32, int32> ext = 6; // 存储一些额外的队列数据 key参照ExtKey
+    int64 initialTime = 7; //最初结束时间， 用来计算进度条， 不受加速影响
+}
+
+// 建造/升级
+message C2S_LV_UP{
+    int32 type = 1; // 1 是建筑 2 是工具
+    int32 id = 2; // 建筑id
+    int32 tooltype = 3; //工具类型
+    repeated ItemInfo items = 4; // 升级所使用的加速道具
+}
+
+message S2C_LV_UP{
+    ErrorCode errCode = 1; // 状态码
+    int32 type = 2; // 1 是建筑 2 是工具
+    int32 id = 3; // 建筑id
+    int32 tooltype = 4; // 工具类型
+    int64 startTime = 5; // 建筑开始毫秒时间戳 像工具这种直接返回0
+    int64 endTime = 6; // 建筑结束毫秒时间戳 像工具这种直接返回0
+}
+
+message S2C_LV_UP_SUCCESS{
+    ErrorCode errCode = 1; // 状态码
+    int32 type = 2; // 1 是建筑
+    int32 id = 3; // 建筑id/工具类型
+    int32 lv = 4; // 等级
+}
+// 加速
+message C2S_REC_UP{
+    int32 type = 1; // 1 是建筑  3是治疗
+    int32 id = 2; // 建筑id/工具类型 治疗传0后续回滚接口也是一样
+    repeated ItemInfo items = 3; // 升级所使用的加速道具
+}
+
+message S2C_REC_UP{
+    ErrorCode errCode = 1; // 状态码
+    int32 type = 2; // 1 是建筑
+    int32 id = 3; // 建筑
+    int64 endTime = 4; // 建筑结束时间戳
+}
+
+// 立即升级
+message C2S_IMMEDIATE_UP{
+    int32 type = 1; // 1 是建筑
+    int32 id = 2; // 建筑id
+}
+
+message S2C_IMMEDIATE_UP{
+    ErrorCode errCode = 1; // 状态码
+}
+
+// 升级回滚
+message C2S_LV_ROLLBACK{
+    int32 type = 1; // 1 是建筑
+    int32 id = 2; // 建筑id
+}
+message S2C_LV_ROLLBACK{
+    ErrorCode errCode = 1; // 状态码
+    int32 type = 2; // 1 是建筑
+    int32 id = 3; // 建筑id
+}
+
+message C2S_DEPOT_REWARD_STATUS{}
+
+message S2C_DEPOT_REWARD_STATUS{
+    ErrorCode errCode = 1; // 状态码
+    bool isClaim = 2; // 是否能够领取
+    repeated ItemInfo items = 3; // 奖励的道具列表
+}
+
+message C2S_DEPOT_REWARD_CLAIM{}
+
+message S2C_DEPOT_REWARD_CLAIM{
+    ErrorCode errCode = 1; // 状态码
+    repeated ItemInfo items = 2; // 用户的道具列表
+}
+
+message VARIABLE_INFO{
+    int32 id = 1; //属性ID
+    int32 value = 2; //属性值
+    int32 type = 3; // 属性类型： 参照attribution， 1百分比 2数值
+}
+
+
+message S2C_ATTR_UPDATE{
+    ErrorCode errCode = 1; 
+    repeated VARIABLE_INFO variables = 2;
+}

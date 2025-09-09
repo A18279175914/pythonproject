@@ -1,0 +1,38 @@
+syntax = "proto3";
+package game;
+option go_package = ".;game";
+import "dtcommon.proto";
+
+message WISH_INFO{
+   uint32 level = 1;
+   repeated SkillInfo skillList = 2;
+   repeated uint32 rewardIds = 3;
+}
+
+message SkillInfo{
+   int32 skillId = 1;
+   uint64 UseTime = 2;
+   uint64 EndTime = 3;
+}
+
+
+message C2S_WISHES_STAGE_UP{
+
+}
+
+message S2C_WISHES_STAGE_UP{
+  ErrorCode errCode = 1; //
+  repeated uint32  stageId = 2;
+}
+
+message C2S_WISHES_USE_SKILL{
+   int32 skillId = 1;
+}
+
+// 技能使用响应
+message S2C_WISHES_USE_SKILL{
+  ErrorCode errCode = 1; // 错误码
+  int32 skillId = 2; // 技能ID
+  int64 startTime = 3; //开始时间
+  int64 endTime = 4; //结束时间
+}

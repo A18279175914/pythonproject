@@ -1,0 +1,103 @@
+syntax = "proto3";
+package game;
+option go_package = ".;game";
+
+import "dtcommon.proto";
+import "game.proto";
+
+message SoliderInfo{
+    int32 id = 1;//士兵id
+    int32 num = 2;//士兵数量
+}
+
+message C2S_SURGEON_TREAT{
+    repeated SoliderInfo soliders = 1; // 治疗的士兵信息
+    repeated ItemInfo items = 2; // 治疗所使用的加速道具
+}
+
+message S2C_SURGEON_TREAT{
+    ErrorCode errCode = 1; // 状态码
+    repeated SoliderInfo soliders = 2; // 治疗的士兵信息
+    int64 startTime = 3; // 开始毫秒时间戳
+    int64 endTime = 4; // 结束毫秒时间戳 这里为0就代表是立即治疗的不会返回S2C_SURGEON_TREAT_SUCCESS指令
+    int32 remainingFreeNum = 5; // 剩余的免费治疗额度
+}
+
+message S2C_SURGEON_TREAT_SUCCESS{
+    ErrorCode errCode = 1; // 状态码
+    repeated SoliderInfo soliders = 2; // 治疗的士兵信息
+}
+
+message C2S_SURGEON_INFO{}
+
+message S2C_SURGEON_INFO{
+    ErrorCode errCode = 1; // 状态码
+    repeated SoliderInfo soliders = 2; // 士兵信息
+    int32 remainingFreeNum = 3; // 剩余的免费治疗额度
+    int32 allFreeNum = 4; // 总计的免费医疗额度
+    int32 soliderCup = 5; // 军医所容量
+}
+
+message C2S_PREPARE_LIST{}
+
+message S2C_PREPARE_LIST{
+    ErrorCode errCode = 1; // 状态码
+    repeated SoliderInfo soliders = 2; // 预备役列表士兵信息
+    int32 prepareTotal  = 3; // 预备役列表士兵信息
+    int32 prepareCup = 4; // 预备役容量
+}
+
+message C2S_PREPARE_RECRUIT{}
+
+message S2C_PREPARE_RECRUIT{
+    ErrorCode errCode = 1; // 状态码
+    repeated SoliderInfo soliders = 2; // 预备役招募信息
+}
+
+message C2S_RESERVE_LIST{}
+message S2C_RESERVE_LIST{
+    ErrorCode errCode = 1; // 状态码
+    repeated SoliderInfo soliders = 2; // 后备役列表士兵信息
+    int32 reserveTotal = 3; // 后备役总数
+    int32 reserveCup = 4; // 后备役容量
+    int32 wages = 5; // 军饷
+    int32 wagesRate = 6; // 军饷增长速度(每小时)
+}
+
+message C2S_RESERVE_RECRUIT{
+    repeated SoliderInfo soliders = 1; // 招募的士兵信息
+}
+message S2C_RESERVE_RECRUIT{
+    ErrorCode errCode = 1; // 状态码
+    repeated SoliderInfo soliders = 2; // 后备役招募信息
+}
+
+message C2S_RESERVE_WAGES_GET{}
+message S2C_RESERVE_WAGES_GET{
+    ErrorCode errCode = 1; // 状态码
+}
+
+// 加速
+message C2S_SURGEON_TREAT_REC_UP{
+    repeated ItemInfo items = 1; // 升级所使用的加速道具
+}
+message S2C_SURGEON_TREAT_REC_UP{
+    ErrorCode errCode = 1; // 状态码
+    repeated SoliderInfo soliders = 2; // 治疗的士兵信息
+    int64 endTime = 3; // 结束毫秒时间戳
+}
+
+// 立即完成治疗
+message C2S_SURGEON_TREAT_FINISH_NOW{}
+
+message S2C_SURGEON_TREAT_FINISH_NOW{
+    ErrorCode errCode = 1; // 状态码
+    repeated SoliderInfo soliders = 2; // 治疗的士兵信息
+}
+
+message C2S_SURGEON_TREAT_CANCEl{}
+message S2C_SURGEON_TREAT_CANCEl{
+    ErrorCode errCode = 1; // 状态码
+    repeated ItemInfo items = 2; // 回滚的道具
+}
+

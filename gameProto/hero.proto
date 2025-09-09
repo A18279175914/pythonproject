@@ -1,0 +1,130 @@
+syntax = "proto3";
+package game;
+option go_package = ".;game";
+
+import "dtcommon.proto";
+import "game.proto";
+
+// 英雄信息
+message HeroInfo {
+    int32 id = 1;          // 英雄ID
+    int32 level = 2;       // 英雄等级
+    int32 star = 3;        // 英雄星级
+}
+
+// 英雄位置信息
+message HeroPosition {
+    int32 position = 1;    // 位置编号 1-5
+    int32 hero_id = 2;     // 英雄ID，0表示空位
+}
+
+//招募信息
+message LotteryInfo {
+   uint64 ordinaryTime = 1; //上次普通招募时间
+   uint64 seniorTime = 2; //上次高级招募时间
+   uint64 score =  3; //宝箱积分
+   uint32 ordinaryCount = 4;//今日已用普通免费次数
+   uint32 seniorCount = 5;//今日已用高级免费次数
+}
+
+// 阵容信息
+message Formation {
+    int32 type = 1;                    // 阵容类型（不同战斗类型）
+    repeated HeroPosition positions = 3; // 5个位置的英雄配置
+}
+
+// ============== 请求和响应 ==============
+
+// 获取英雄列表
+message C2S_HERO_LIST {
+}
+
+message S2C_HERO_LIST {
+    ErrorCode errCode = 1; // 状态码
+    repeated HeroInfo heroes = 2; //英雄列表
+}
+
+// 升级英雄
+message C2S_HERO_UPGRADE {
+    int32 hero_id = 1;
+}
+
+message S2C_HERO_UPGRADE {
+    ErrorCode errCode = 1; // 状态码
+    HeroInfo hero = 2;
+}
+
+// 升星英雄
+message C2S_HERO_STARUP {
+    int32 hero_id = 1;
+}
+
+message S2C_HERO_STARUP {
+    ErrorCode errCode = 1; // 状态码
+    HeroInfo hero = 2;
+}
+
+// 设置阵容
+message C2S_FORMATION_SET {
+    int32 formation_type = 1;
+    repeated HeroPosition positions = 2;
+}
+
+message S2C_FORMATION_SET {
+    ErrorCode errCode = 1; // 状态码
+    Formation formation = 2;
+}
+
+// 获取阵容
+message C2S_FORMATION_GET {
+    int32 formation_type = 1; // 1 代表讨伐整容
+}
+
+message S2C_FORMATION_GET {
+    ErrorCode errCode = 1; // 状态码
+    Formation formation = 2;
+}
+
+
+// 阵容type参数枚举
+enum FormationType{
+    Formation_No = 0;
+    Formation_crusade = 1;//讨伐中阵容
+    Formation_arena = 2; //竞技场中阵容
+}
+
+//解锁英雄
+message C2S_HERO_UNLOCK{
+    int32 hero_id = 1;
+}
+
+message S2C_HERO_UNLOCK{
+    ErrorCode errCode = 1; // 状态码
+    HeroInfo hero = 2;
+}
+
+
+message C2S_HERO_LOTTERY_INFO{
+    
+}
+
+message S2C_HERO_LOTTERY_INFO{
+    ErrorCode errCode = 1; // 状态码
+    LotteryInfo info = 2; //招募信息
+}
+
+message C2S_HERO_LOTTERY{
+    uint32 type = 1; //招募类型 1普通 2高级
+    uint32 lotteryType = 2; //1单抽 2十连
+}
+
+message S2C_HERO_LOTTERY{
+    ErrorCode errCode = 1; // 状态码
+    repeated ItemInfo items = 2; //物品列表
+    LotteryInfo info = 3; //抽奖信息
+}
+
+message S2C_HERO_LOTTERY_FREE {
+    ErrorCode errCode = 1; // 状态码
+    LotteryInfo info = 2; //抽奖信息
+}

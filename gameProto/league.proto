@@ -1,0 +1,281 @@
+syntax = "proto3";
+package game;
+option go_package = ".;game";
+
+import "dtcommon.proto";
+import "game.proto";
+enum LeagueSettingType{
+    LEAGUE_SETTING_TYPE_UNSPECIFIED = 0;
+    LEAGUE_SETTING_TYPE_FACE = 1;
+    LEAGUE_SETTING_TYPE_NAME = 2;
+}
+
+enum HelpType{
+    HELP_TYPE_UNSPECIFIED = 0;
+    HELP_TYPE_BUILD = 1; //建筑加速
+    HELP_TYPE_SURGEON = 2 ;//治愈伤兵
+    HELP_TYPE_TECHTREE = 3; //奇术研究加速
+}
+
+enum LeagueAssignType{
+    LEAGUE_ASSIGN_TYPE_UNSPECIFIED = 0;
+    LEAGUE_ASSIGN_TYPE_APPOINT = 1;    // 任命
+    LEAGUE_ASSIGN_TYPE_REMOVE = 2;     // 撤职
+    LEAGUE_ASSIGN_TYPE_ABDICATE = 3;   // 禅位
+}
+
+// 联盟捐献排行榜类型
+enum donateRankType {
+    DAY_RANK = 0;    // 每日捐献排行榜
+    WEEK_RANK = 1;   // 每周捐献排行榜
+}
+
+message LeagueAdvocateInfo{
+    int32 id = 1;
+    string name = 2;
+    int32 face_id = 3;
+    bool isAdvocate = 4; //是否推荐
+    int64 time = 5; //服务器时间， 回传
+    string sign = 6; //签名, 回传
+}
+
+message LeagueInfo{ 
+    int32 id = 1; //id，0 为未加入联盟
+    string name = 2; //名称
+    string master_role_name = 3;
+    int32 level = 4; //等级
+    int32 exp = 5; //经验
+    int32 face_id = 6; //图标id
+    int32 roleid = 7; //职位
+    string notices = 8; //公告
+    bool vote_open = 9;  //联盟投票开关
+    int32 rank = 10; //联盟排名
+    int32 notices_editnum = 11; //编辑次数
+    int32 helped_num = 12;  //被帮助次数
+}
+
+message LeagueMemberInfo{
+    int64 uid = 1;
+    string name = 2;
+    string face = 3;
+    int32 roleid = 4;
+    int64 power = 5;
+    int32 status = 6; //状态 0离线  1在线
+    int64 last_active_time = 7; // 最后活跃时间
+    int32 level = 8; //盟主神针等级
+}
+
+message LeagueLog{
+    int64 id = 1;
+    int32 log_type = 2;
+    int32 template_id = 3;
+    string variables = 4;
+    int64 time = 5;
+}
+
+// 联盟排行榜信息
+message LeagueRankInfo{
+    int64 ranking = 1;  //排名 -1代表未上榜
+    string name = 2;    //名称
+    string face = 3;    //头像
+    int64 power = 4;   //战力
+    int32 donate = 5;   //捐献
+}
+
+message LeagueHelpInfo{
+    int64 id = 1; //请求id
+    int64 uid = 2; //求助者uid
+    string name = 3; //名称
+    string face = 4; //头像
+    HelpType help_type = 5; //帮助类型 
+    string param = 6; //帮助参数
+    int32 helped_num = 7; //已被帮助次数
+    int32 max_help_num = 8; //最大可被帮助次数
+    bool is_helped = 9; //是否已帮助
+}
+
+message C2S_LEAGUE_ADVOCATE{
+
+}
+
+message S2C_LEAGUE_ADVOCATE{
+    ErrorCode errCode = 1; // 状态码
+    repeated LeagueAdvocateInfo info = 2;
+}
+
+message C2S_LEAGUE_JOIN{
+    int32 id = 1;
+    int64 time = 2;  //LeagueAdvocateInfo 返回的time
+    string sign = 3; //LeagueAdvocateInfo 返回的签名
+}
+
+message S2C_LEAGUE_JOIN{
+    ErrorCode errCode = 1; // 状态码
+    repeated ItemInfo items = 2; //奖励
+}
+
+message  C2S_LEAGUE_INFO{
+
+}
+
+message S2C_LEAGUE_INFO{ 
+    ErrorCode errCode = 1;
+    LeagueInfo info = 2;
+}
+
+message C2S_LEAGUE_UPDATE_NOTICES{
+    string notice = 1;
+}
+
+message S2C_LEAGUE_UPDATE_NOTICES{
+    ErrorCode errCode = 1;
+}
+
+message C2S_LEAGUE_VOTE{
+    int64 uid = 1;
+}
+
+message S2C_LEAGUE_VOTE{
+    ErrorCode errCode = 1;
+}
+
+message C2S_LEAGUE_LOGS{
+    int32 page = 1;         // 页码，从1开始（传统分页）
+    int32 page_size = 2;    // 每页大小，默认20
+    int32 log_type = 3;     // 日志类型，0表示全部
+    int64 cursor = 4;       // 游标（基于日志ID，用于防止数据重叠）
+    bool use_cursor = 5;    // 是否使用游标分页
+}
+
+message S2C_LEAGUE_LOGS{
+    ErrorCode errCode = 1;
+    repeated LeagueLog logs = 2;
+    int32 total = 3;       // 总记录数
+    int32 page = 4;        // 当前页码
+    int32 page_size = 5;   // 每页大小
+    int32 total_pages = 6; // 总页数
+    bool has_more = 7;     // 是否还有更多
+    int64 next_cursor = 8; // 下一页的游标
+    int64 prev_cursor = 9; // 上一页的游标
+}
+
+message VoteCandidateInfo{
+    int64 uid = 1;           // 候选人UID
+    string name = 2;         // 候选人姓名  
+    int64 power = 3;         // 候选人战力
+    int64 register_time = 4; // 注册时间
+    int32 rank = 5;          // 排名
+    int32 vote_count = 6;    // 得票数
+}
+
+message C2S_LEAGUE_VOTE_LIST{
+    
+}
+
+message S2C_LEAGUE_VOTE_LIST{
+    ErrorCode errCode = 1;
+    repeated VoteCandidateInfo candidates = 2; // 候选人列表
+    int64 voted_uid = 3; //已投票给哪个uid
+}
+
+message C2S_LEAGUE_POSITION_LIST{
+
+}
+
+message S2C_LEAGUE_POSITION_LIST{
+    ErrorCode errCode = 1;
+    repeated LeagueMemberInfo members = 2;
+}
+
+message C2S_LEAGUE_MEMBER_LIST{
+    int32 page = 1;
+    int32 page_size = 2;
+}
+
+message S2C_LEAGUE_MEMBER_LIST{
+    ErrorCode errCode = 1;
+    repeated LeagueMemberInfo members = 2;
+    int32 total = 3;
+    int32 page = 4;
+    int32 page_size = 5;
+}
+
+message C2S_LEAGUE_ASSIGN{
+    int64 candidate_uid = 1; //目标玩家uid
+    int32 roleid = 2;        //职位ID
+    LeagueAssignType assign_type = 3; //操作类型：任命/撤职/禅位
+}
+
+message S2C_LEAGUE_ASSIGN{
+    ErrorCode errCode = 1;
+}
+
+message C2S_LEAGUE_SETTING {
+    LeagueSettingType settingType = 1;
+    string settingValue = 2;
+}
+
+message S2C_LEAGUE_SETTING{
+    ErrorCode errCode = 1;
+}
+
+// 联盟战力排行榜
+message C2S_LEAGUE_POWER_RANK{
+    int32 start = 1;// 开始排名
+}
+
+message S2C_LEAGUE_POWER_RANK{
+    ErrorCode errCode = 1;
+    repeated LeagueRankInfo powerRankList = 2; // 列表
+    LeagueRankInfo userRankInfo = 3; // 用户排行榜信息
+    bool hasNext = 4;             // 是否还有下一页数据
+}
+
+// 联盟捐献排行榜
+message C2S_LEAGUE_DONATE_RANK{
+    donateRankType type = 1; // 捐献排行榜类型 0每日 1每周
+    int32 start = 2;// 开始排名
+}
+
+message S2C_LEAGUE_DONATE_RANK{
+    ErrorCode errCode = 1;
+    repeated LeagueRankInfo donateRankList = 2; //列表
+    LeagueRankInfo userRankInfo = 3; // 用户排行榜信息
+    bool hasNext = 4;             // 是否还有下一页数据
+}
+
+
+message C2S_LEAGUE_HELP_LIST{
+     int32 limit = 1;         // 限制多少
+    int64 next_cursor = 2;       // 游标（基于日志ID，用于防止数据重叠）
+}
+
+message S2C_LEAGUE_HELP_LIST{ 
+    ErrorCode errCode = 1;
+    repeated LeagueHelpInfo help_list = 2;
+    int32 help_num = 3;
+    bool has_more = 4;
+    int64 next_cursor = 5;
+    int64 prev_cursor = 6;
+}
+
+message C2S_LEAGUE_HELP{
+
+}
+
+message S2C_LEAGUE_HELP{
+    ErrorCode errCode = 1;
+    repeated ItemInfo items = 2;
+    repeated int64 help_ids = 3;
+}
+
+message C2S_LEAGUE_ASK_HELP{
+    HelpType helpType = 1;
+    map<int32, int32> ext = 2;
+}
+
+message S2C_LEAGUE_ASK_HELP{
+    ErrorCode errCode = 1;
+}
+
+

@@ -1,0 +1,97 @@
+syntax = "proto3";
+package game;
+option go_package = ".;game";
+
+import "dtcommon.proto";
+import "game.proto";
+
+//训练士兵
+message C2S_BARRACK_TRAIN{
+    int32 id = 1; //士兵id
+    int32 count = 2; //训练数量
+    bool complete = 3; //直接完成
+}
+
+message S2C_BARRACK_TRAIN{
+    ErrorCode errCode = 1;
+    int32 id = 2;
+    int32 num = 3;
+    int64 startTime = 4;
+    int64 endTime = 5;
+    int32 cost = 6;
+    bool isFinish = 7;
+}
+
+//加速
+message C2S_BARRACK_REC_UP{
+    int32 build_id = 1;
+    repeated ItemInfo items = 2;
+}
+
+message S2C_BARRACK_REC_UP{
+    ErrorCode errCode = 1;
+    int32 build_id = 2;
+    int64 endTime = 3;
+    bool isFinish = 4;
+    int32 id = 5;
+    int32 num = 6;
+    int32 upId = 7;
+}
+
+message C2S_BARRACK_ROLLBACK{
+    int32 build_id = 1;
+}
+
+message S2C_BARRACK_ROLLBACK{
+    ErrorCode errCode = 1;
+    int32 build_id = 2;
+}
+
+//立即完成
+message C2S_BARRACK_COMPLETE{
+    int32 build_id = 1; //建筑id
+}
+
+message S2C_BARRACK_COMPLETE{
+    ErrorCode errCode = 1;
+    int32 id = 2; //士兵id
+    int32 num = 3; //训练数量
+    int32 cost = 4; //花费珍珠
+}
+
+//晋升
+message C2S_BARRACK_PROMOTE{
+    int32 id = 1; //士兵id
+    int32 num = 2; //晋升数量
+    bool complete = 3; //直接完成
+}
+
+message S2C_BARRACK_PROMOTE{
+    ErrorCode errCode = 1;
+    int32 id = 2;
+    int32 num = 3;
+    int64 startTime = 4;
+    int64 endTime = 5;
+    int32 cost = 6;
+    int32 upId = 7;
+    bool isFinish = 8;
+}
+
+//训练完成通知
+message S2C_BARRACK_TRAIN_FINISH{
+    ErrorCode errCode = 1;
+    int32 id = 2;
+    int32 num = 3;
+}
+
+//领取
+message C2S_BARRACK_TRAIN_RECEIVE{
+    int32 build_id = 1; //建筑id
+}
+
+message S2C_BARRACK_TRAIN_RECEIVE{
+    ErrorCode errCode = 1;
+    int32 build_id = 2;
+    int32 id = 3;
+    int32 num = 4;
+}

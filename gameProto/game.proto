@@ -1,0 +1,91 @@
+syntax = "proto3";
+package game;
+option go_package = ".;game";
+
+import "dtcommon.proto";
+
+
+
+message RequestBody {
+    // uid
+     int64 uid = 1;
+     string gatewayAddr = 2;
+     string centerAddr = 3;
+    // cmd
+     int64 cmd = 4;
+    // body
+     bytes body = 5;
+  }
+
+
+
+
+// 创建角色
+message C2S_CREATE_ROLE{
+
+}
+message S2C_CREATE_ROLE{
+  ErrorCode errCode = 1; //
+  uint32 svid = 2;
+}
+
+// 进入游戏
+message C2S_ENTER_GAME {
+    uint32 svid = 1;
+}
+
+message S2C_ENTER_GAME {
+   ErrorCode errCode = 1; // 
+}
+
+
+message ItemInfo{
+    int32 itemId = 1; //道具id
+    int32 itemNum = 2; //道具数量
+    string  extra = 3; //附加信息  示例1(英雄转化碎片)-5001(英雄id)-1（英雄数量）
+}
+// 道具列表
+message C2S_ITEMS{}
+
+message S2C_ITEMS{
+    ErrorCode errCode = 1; // 状态码
+    repeated ItemInfo items = 2; // 用户的道具列表
+}
+
+// 使用道具
+message C2S_ITEMS_USE{
+    int32 itemId = 1; //道具id
+    int32 itemNum = 2; //使用数量
+    int32 AppointItemId = 3; // 自选道具指定选择id
+}
+
+message S2C_ITEMS_USE{
+    ErrorCode errCode = 1; // 状态码
+    repeated  ItemInfo items = 2; // 使用道具后获得新道具的列表
+}
+
+//道具变动协议
+message S2C_ITEMS_UPDATE{
+    ErrorCode errCode = 1; // 状态码
+    repeated ItemInfo items = 2;//大于0表示获得， 小于0表示扣除
+}
+
+// 批量使用道具
+message C2S_ITEMS_USE_MULTI{
+    repeated ItemInfo items = 1; //使用的道具列表（不支持指定）
+}
+
+message S2C_ITEMS_USE_MULTI{
+    ErrorCode errCode = 1; // 状态码
+    repeated ItemInfo items = 2; // 用户使用道具后的道具数量
+}
+
+message C2S_ITEMS_GET_MORE_BUY{
+  int32 id = 1; //道具id
+  int32 num = 2; //购买数量
+}
+
+message S2C_ITEMS_GET_MORE_BUY{
+  ErrorCode errCode = 1; // 状态码
+  repeated ItemInfo items = 2; // 购买道具列表
+}

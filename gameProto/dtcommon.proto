@@ -1,0 +1,154 @@
+/*******************************************************************************
+*                      大头服务器通用协议描述
+*
+********************************************************************************/
+
+syntax = "proto3";
+
+package game;
+option go_package = ".;game";
+
+
+// 包体,通讯数据格式为:包体长度(Int16) + Packet(Bytes,包体内容)
+message Packet {
+  int32 cmd = 1; // body Message type
+  bytes body = 2; // body Bytes
+}
+
+/* PART I 
+ * 登录、退出游戏
+ *
+ */
+// 登录服务器请求
+message C2S_Login {
+  int64 uid = 1; // uid
+  string key = 2; // session key
+  string  version = 3;
+  int32 pfid = 4;
+}
+
+// 登录服务器返回
+message S2C_Login {
+  bool success = 1; // 是否成功
+  ErrorCode errCode = 2; // 错误码
+  string errMsg = 3; // 错误消息
+  uint32 svid = 4; // 区服id, 登录成功后，发送区服id进游戏
+}
+
+// 登出请求
+message C2S_Logout {
+
+}
+
+// 登出返回
+message S2C_Logout {
+  bool success = 1; // 是否成功
+  ErrorCode errCode = 2; // 错误码
+}
+
+
+// 强制退出
+message S2C_ForceQuit {
+  ErrorCode errCode = 1; // 什么原因强制退出
+}
+/* PART II 
+ * 维持与服务器的心跳消息
+ */
+//心跳
+message C2S_SysHeartBeat {}
+
+//服务器返回心跳包的确认
+message S2C_SysHeartBeat {
+  ErrorCode errCode = 1; // 心跳状态返回
+}
+
+// 获取服务器时间
+message C2S_ServerTime{
+
+}
+
+// 服务器时间
+message S2C_ServerTime{
+	int64 time = 1;
+}
+
+
+// 错误码枚举
+enum ErrorCode {
+  INVALID_CODE = 0 ; // 未使用的code
+  Default = 200;        // 无错误
+  INVALID_User = 1 ;      // 用户非法，没有注册
+  Key_ERR = 2;      //key error
+  LOGIN_OTHER = 3;    // 异地登录
+  CREATE_ROLE_NOT_EXIST = 4; // 角色不存在，需要创建角色，发送创建角色的cmd
+  SOCKET_VER_ERR = 99;    // 其他错误
+  REQUEST_FREQUENTLY_ERROR = 1000;     // 请求太频繁了
+  SYSTEM_ERROR = 1001;            //系统错误
+  PLAYER_NOT_FOUND = 1002; // 玩家不存在
+  CREATE_ROLE_IS_EXIST = 1003; // 创建角色已存在
+  PARAMS_ERROR = 1004; // 参数错误
+  OPT_NOT_ALLOW = 1005; // 操作不被容许
+  OPT_NOT_ENOUGH = 1006; // 操作条件不足
+  CONFIG_NOT_FOUND = 1007; // 配置不存在
+  LV_UP_NOT_ENOUGH = 2001; // 升级条件不足
+  BUILD_NOT_FOUNT = 2002; // 建筑任务未找到
+  BUILD_QUEUE_FULL = 2003; // 建造队列已满
+  BUILD_SYNC_USE = 2004; // 该建筑正在升级/治疗（训练）
+  PEARL_NOT_ENOUGH = 2005; // 珍珠不足
+  RESIDENT_EXIST = 3001; // 该工位已添加，请勿重复添加
+  RESIDENT_POSITION_NOT_FOUND = 3002;// 工作位置不存在
+  RESIDENT_NOT_FOUND = 3003; // 居民未找到
+  RESIDENT_SLEEP_EXIST = 3004; //居民已在其他位置休息
+  RESIDENT_WORK_EXISt = 3005; //居民已在其他位置工作
+  RESIDENT_POSITION_HAS_WORKER = 3006; // 该位置已有居民工作
+  RESIDENT_NOT_ALLOW_UNASSIGN = 3007; // 休息位置不容许解除
+  NOT_ALLOW_OP = 3008; //不容许的操作
+  WISHES_NOT_STAGE_REWARD = 3009; //民愿当前没有可升级的阶段
+  WISHES_SKILL_NOT_UNLOCK = 3010; //民愿技能未解锁
+  WISHES_SKILL_COOLING = 3011; //民愿技能冷却中
+  WISHES_SKILL_CONFIG_ERROR = 3012; //民愿技能配置错误
+  ONLINE_REWARD_NOT_FOUND = 4001; //没有可领取到奖励
+  ONLINE_REWARD_REPEAT = 4002; //在线奖励重复领取出错
+  HERO_MANAGER_NOT_INITIALIZED = 5001;//功能未初始化失败
+  HERO_UPGRADE_FAILED = 5002; //英雄升级失败
+  HERO_STARUP_FAILED = 5003; //英雄升星失败
+  HERO_NOT_UNLOCK = 5004; //未拥有英雄
+  FORMATION_SET_FAILED = 5005; //队列设置失败
+  FORMATION_NOT_FOUND = 5006; //未找到队列
+  HERO_FRAGMENT_NOT_ENOUGH = 5007; //碎片不足
+  HERO_UNLOCK_FAILED = 5008; //英雄解锁失败
+  HERO_CONFIG_NOT_FOUND = 5009; //获取英雄配置失败
+  FORMATION_TYPE_NOT_FOUND = 5010; //队列类型未找到
+  FORMATION_POSITION_ERROR = 5011; //队列位置错误
+  FORMATION_POSITION_DUPLICATE = 5012; //队列含有重复英雄
+  EXP_NOT_ENOUGH = 5013; //经验不足
+  BUILDING_LEVEL_NOT_ENOUGH = 5014; //建筑条件不满足
+  HERO_LOTTERY_NOT_ENOUGH = 5015; //招募令不足
+  HERO_LOTTERY_COOL_DOWN = 5016; //招募冷却中
+  SOLIDIER_UNLOCK = 5017; //士兵未解锁
+  SOLIDIER_TRAIN_NOT_ENOUGH = 5018; //训练材料不足
+  SOLIDIER_TRAIN_REC_UP_NOT_ENOUGH = 5019; //加速材料不足
+  SOLIDIER_TRAIN_RECEIVE_NOT_REACHED = 5020; //训练未完成
+  MAIL_LIST_GET_FAILED = 5030; //获取邮件列表失败
+  MAIL_DETAIL_GET_FAILED = 5031;//获取邮件详情失败
+  MAIL_DELETE_FAILED = 5032; //删除邮件失败
+  MAIL_SAVE_FAILED = 5033; //保存邮件失败
+  MAIL_RECEIVE_FAILED = 5034; //领取邮件失败
+  MAIL_READ_RECEIVE_FAILED = 5035; //一键已读领取失败
+  DEPOT_REWARD_REPEAT = 5050; //仓库奖励重复领取出错
+  LEAGUE_ALREADY_JOIN = 5060; //已加入联盟
+  LEAGUE_NOT_JOIN = 5061; //未加入联盟
+  LEAGUE_ALREADY_VOTE = 5062; //已经投过票
+  LEAGUE_VOTE_NOT_OPEN = 5063; //投票功能未开启
+  LEAGUE_CANDIDATE_NOT_FOUND = 5064; //候选人不存在
+  LEAGUE_NO_PERMISSION = 5065; //没有权限
+  LEAGUE_ROLE_FULL = 5066; //职位已满
+  LEAGUE_INVALID_ROLE = 5067; //无效职位
+  LEAGUE_TARGET_NO_POSITION = 5068; //目标玩家没有职位
+  LEAGUE_ABDICATE_TO_NO_POSITION = 5069; //禅位只能给有职位的人
+  SEVEN_SIGN_REWARD_REPEAT = 5070; ////七日签到奖励重复领取出错
+  ACTIVITY_ENDED = 5071; //活动已结束
+
+}
+
+

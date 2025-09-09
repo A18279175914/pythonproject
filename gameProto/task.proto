@@ -1,0 +1,46 @@
+syntax = "proto3";
+package game;
+option go_package = ".;game";
+
+import "dtcommon.proto";
+import "game.proto";
+
+message C2S_TASK_LIST{
+    int32 type = 1;//任务类型 1 民心任务/民心紧急任务  3 主线/支线任务 4 日常任务
+}
+message TaskInfo{
+    int32 taskId = 1;//任务id 假如是日常任务那taskId为负数就代表是负数的宝箱id活跃度任务
+    int32 type = 2; // 任务类别 1 民心任务 2 民心紧急任务 3 主线/支线任务 4 日常任务
+    int32 progress = 3; // 进度，指的是 7/15 中的7
+    int32 receiveStatus = 4; // 领取状态 0  未领取 1 已领取
+    int32 parentTask = 5; //值大于0就代表是某个任务的子任务  支线任务：0 主线任务；1  日常活跃度任务 ：1  日常普通任务：0
+    int32 target = 6;// 任务目标值
+}
+message S2C_TASK_LIST{
+    ErrorCode errCode = 1; //
+    repeated TaskInfo tasks = 2;//任务详情
+    int32 type = 3;//任务类别
+}
+message C2S_TASK_RECEIVE{
+    int32 taskId = 1;//任务id
+    int32 type = 2; // 任务类别 1 民心任务 2 民心紧急任务 3 主线/支线任务 4 日常任务
+}
+message S2C_TASK_RECEIVE{
+    ErrorCode errCode = 1; //
+    int32 taskId = 2;//任务id
+    int32 type = 3; // 任务类别 1 民心任务 2 民心紧急任务 3 主线/支线任务 4 日常任务
+    repeated ItemInfo items = 4;// 任务完成获取道具列表
+}
+message C2S_TASK_TRIGET_TEST{
+    int32 taskId = 1;//任务id
+    int32 type = 2;//任务类别
+    int32 progress = 3; // 测试增加的任务进度
+}
+
+
+
+message S2C_PUSH_TASK_PROGRESS{
+    ErrorCode errCode = 1; //
+    repeated TaskInfo tasks = 2;//有进度更新/解锁的任务列表
+    int32  type = 3;// 1 进度更新 2 任务解锁 3 有民心任务
+}

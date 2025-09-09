@@ -1,0 +1,62 @@
+syntax = "proto3";
+package game;
+option go_package = ".;game";
+
+import "dtcommon.proto";
+
+// 红点通知
+enum RedDot{
+  RedDotNone          = 0;    // 无红点
+  RedTask             = 1;    // 任务
+  RedSurgeon          = 2;    // 有伤兵需要治疗
+  RedDotShopDayBox    = 3;    // 商店每日宝箱
+  RedSevenSign        = 4;    // 七日签到
+  RedPrideTask        = 5;    // 傲视群雄战力任务
+  RedLeagueHelp       = 6;    // 联盟帮助
+  RedLeagueGift       = 7;    // 联盟礼物
+  RedLeagueShop       = 8;    // 联盟商店
+  RedLeagueTech       = 9;    // 联盟奇术
+  RedLeagueVote       = 10;   // 联盟投票
+  RedCrusade          = 11;   // 讨伐
+}
+
+//单个红点推送
+message S2C_RED_DOT{
+  ErrorCode errCode = 1; //
+  RedDot source = 2; // 红点来源 1 任务 2 有伤兵需要治疗
+  int64  id = 3; // 来源的数据id
+  int32  extra = 4; //  数据内容， 任务就是任务type 1 民心任务 2 民心紧急任务 3 主线/支线任务 4 日常任务
+}
+
+message RedDotInfo{
+  RedDot RedType = 1;
+  int32  num = 2; // 红点数量 -1只显示红点不显示数量(目前联盟使用数量红点)  或者 来源的数据id
+  int32  extra = 3; //  数据内容， 任务就是任务type 1 民心任务 2 民心紧急任务 3 主线/支线任务 4 日常任务
+}
+
+// 红点列表推送(用于大厅信息后推送)
+message S2C_RED_DOT_LIST_PUSH{
+  ErrorCode errCode = 1; // 状态码
+  repeated RedDotInfo redDotList = 2; // 红点列表
+}
+
+// 活动状态
+enum ActStatus{
+  STATUS_OFF = 0;  // 已开启
+  STATUS_ON = 1;  // 已关闭
+}
+// 活动
+enum Act{
+  ActSevenSign = 0;  // 七日签到
+  ActPride = 1;  // 傲视群雄
+}
+// 活动信息
+message ActInfo{
+  Act Act = 1; // 活动
+  ActStatus status = 2; // 活动状态
+}
+
+message S2C_ACT_STATUS_LIST_PUSH{
+  ErrorCode errCode = 1; // 状态码
+  repeated ActInfo actStatusList = 2; // 活动状态列表
+}

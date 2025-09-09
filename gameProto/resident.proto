@@ -1,0 +1,93 @@
+syntax = "proto3";
+package game;
+option go_package = ".;game";
+
+import "dtcommon.proto";
+import "game.proto";
+
+message S2C_RESIDENT_EVENT_UNLOCK{
+	ErrorCode errCode = 1; //
+	int32 eventId = 2; // 事件id
+}
+
+message C2S_RESIDENT_EVENT_UNLOCK_TEST{
+}
+
+message S2C_RESIDENT_EVENT_ANSWER{
+	ErrorCode errCode = 1; //
+	int32 eventId = 2; // 事件id
+	int32 answer = 3; // 答案
+	repeated ItemInfo items = 4; // 奖励
+	int32 nextEvent = 5; // 下一个事件id 为0代表没有已解锁的事件
+}
+
+message C2S_RESIDENT_EVENT_ANSWER{
+	int32 eventId = 1; // 事件id
+	int32 answer = 2; // 答案
+}
+
+message C2S_RESIDENT_UPDATE{
+	int32 id = 1; // 小人物id
+	int32 status = 2; // 小人物变更状态 0 上工 4 下工
+	int32 buildId = 3; // 建筑id
+	int32 toolId =4; // 工具id
+}
+
+message S2C_RESIDENT_UPDATE{
+	ErrorCode errCode = 1; //
+	RESIDENT_INFO resident = 2;
+}
+
+message RESIDENT_INFO{
+	int32 id = 1; // 小人物id
+	int32 status = 2; // 小人物变更状态 0 工作 1 生病 4 空闲 5 流民
+	int32 modelId = 3; // 小人物模型id
+	int32 sleepToolId = 4; // 住房工具id
+	int32 toolId = 5; // 医馆/工作工具id
+	int32 sleepBuildId = 6;// 住房建筑id
+	int32 buildId = 7;// 工作/医馆建筑id
+}
+message S2C_RESIDENT_PUSH{
+	ErrorCode errCode = 1; //
+	repeated RESIDENT_INFO residents = 2;
+}
+
+message C2S_RESIDENT_STORAGE{
+	repeated int32 id = 1; // 小人物id
+}
+
+message S2C_RESIDENT_STORAGE{
+	ErrorCode errCode = 1; //
+	repeated RESIDENT_INFO residents = 2;
+}
+
+message S2C_OFFLINE_INCOME{
+	ErrorCode errCode = 1; //
+	repeated ItemInfo items = 2; //离线收益获得的道具
+	int32    offlineTime = 3; //离线收益计算时间 单位毫秒
+}
+
+message ToolProduct{
+	int32 toolId = 1;// 工具id
+	int64 productTime = 2;//产出的时间戳 毫秒
+}
+message C2S_RESOURCE_SYNC{}
+
+message S2C_RESOURCE_SYNC{
+    ErrorCode errCode = 1; // 状态码
+	repeated ItemInfo items = 2; //计算产出后通用道具数量 木材、食物、灵气、贝壳
+	repeated ToolProduct toolProducts = 3; // 产出后各个工具的产出时间
+}
+message RESIDENT_STORAGE_PARAMS{
+	int32 id = 1; // 小人物id
+	int32 sleepToolId = 2; // 住房工具id
+	int32 sleepBuildId = 3;// 住房建筑id
+}
+message C2S_RESIDENT_STORAGE_SPECIFY{
+	repeated RESIDENT_STORAGE_PARAMS params = 1; // 批量招抚，只要设置其中的sl
+}
+
+message S2C_RESIDENT_STORAGE_SPECIFY{
+	ErrorCode errCode = 1; //
+	repeated RESIDENT_INFO residents = 2;
+}

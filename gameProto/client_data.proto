@@ -1,0 +1,24 @@
+syntax = "proto3";
+package game;
+option go_package = ".;game";
+
+import "dtcommon.proto";
+
+message C2S_CLIENT_SET{
+    string key = 1;
+    int32 value = 2;
+}
+message S2C_CLIENT_SET{
+  ErrorCode errCode = 1; // 状态码
+  string key = 2;
+  int32 value = 3;
+}
+
+message C2S_CLIENT_GET{
+    string key = 1;
+}
+message S2C_CLIENT_GET{
+  ErrorCode errCode = 1; // 状态码
+  string key = 2;
+  int32 value = 3;
+}

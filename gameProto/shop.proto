@@ -1,0 +1,56 @@
+syntax = "proto3";
+package game;
+option go_package = ".;game";
+
+import "dtcommon.proto";
+import "game.proto";
+
+message ShopItemList{
+  int32 id = 1; //商品id
+  int32 goodsId = 2; //购买用商品id
+  float discount = 3; //折扣
+  int32 buyLimit = 4; //剩余次数
+}
+
+enum RefreshType {
+  NO_REFRESH = 0; // 0不刷新
+  REFRESH = 1; // 1刷新
+}
+message C2S_SHOP_ITEM_LIST{
+  int32 shopId = 1; // 商店id
+  RefreshType refresh = 2;
+}
+
+message S2C_SHOP_ITEM_LIST{
+  ErrorCode errCode = 1; // 状态码
+  int32 shopId = 2; //商店id
+  repeated ShopItemList shopItemList = 3; //商店信息
+  int32 refreshNum = 4; //刷新次数
+}
+
+enum BoxOpenType {
+  no_open = 0; // 0不开宝箱
+  open = 1; // 1开宝箱
+}
+message C2S_SHOP_DAY_BOX{
+  BoxOpenType open = 1; // 商店id
+}
+enum BoxStatus {
+  UNOPENED = 0; // 未开启
+  OPENED = 1; // 已开启
+}
+message S2C_SHOP_DAY_BOX{
+  ErrorCode errCode = 1; // 状态码
+  repeated ItemInfo items = 2; //宝箱奖励道具列表
+  repeated BoxStatus boxStatus = 3; //宝箱状态
+}
+
+message C2S_SHOP_ITEM_BUY{
+  int32 goodsId = 1; // 购买商品id
+  int32 num = 2; // 购买商品数量
+  int32 shopId = 3; // 商店id
+}
+
+message S2C_SHOP_ITEM_BUY{
+  ErrorCode errCode = 1; // 状态码
+}

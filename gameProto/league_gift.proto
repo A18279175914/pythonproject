@@ -1,0 +1,73 @@
+syntax = "proto3";
+package game;
+option go_package = ".;game";
+
+import "dtcommon.proto";
+import "game.proto";
+
+// 联盟宝箱状态
+enum LeagueBoxStatus {
+  LEAGUE_GIFT_BOX_IN_PROGRESS = 0;      // 进行中
+  LEAGUE_GIFT_BOX_AVAILABLE = 1;        // 可领取
+  LEAGUE_GIFT_BOX_RECEIVED = 2;        //  已领取
+}
+
+// 联盟宝箱信息
+message LeagueBoxInfo {
+  uint32 box_id = 1;                    // 宝箱ID
+  LeagueBoxStatus status = 2;           // 宝箱状态
+}
+
+// 联盟礼物宝箱
+message LeagueGiftBox{
+  uint32 gift_box_id = 1;       // 礼物宝箱ID
+  int32  item_id = 2;           // 宝箱item_id
+  string name = 3;              // 宝箱名
+  string source = 4;            // 来源
+  uint32 key_num = 5;           // 钥匙数量
+  int64  end_time = 6;          // 领取结束时间戳
+  LeagueBoxStatus status = 7;   // 宝箱状态
+}
+
+// 联盟礼物类型
+enum LeagueGiftType {
+  LEAGUE_GIFT = 0;        // 同盟礼物
+  LEAGUE_GIFT_SEND = 1;   // 联盟送礼
+}
+
+// 请求联盟礼物宝箱信息
+message C2S_LEAGUE_GIFT_BOX_INFO {
+  LeagueGiftType type = 1;          // 联盟礼物类型 0: 同盟礼物 1: 联盟送礼
+  int32 page = 2;                   // 页码，从1开始，默认1 每页10条
+}
+
+message S2C_LEAGUE_GIFT_BOX_INFO {
+  ErrorCode errCode = 1;                // 错误码
+  int32 current_value = 2;              // 当前联盟进度值
+  repeated LeagueBoxInfo box_list = 3; // 宝箱列表
+  repeated LeagueGiftBox gift_box_list = 4; // 礼物宝箱列表
+  bool is_anonymous = 5;  // 是否匿名（布尔值）
+  int32 gift_claimed_count = 6;  // 当天已领取数量
+  bool hasNext = 7;             // 礼物宝箱列表是否还有下一页数据
+}
+
+// 请求领取联盟宝箱奖励
+message C2S_LEAGUE_GIFT_BOX_CLAIM {
+  repeated uint32 box_id = 1;       // 宝箱ID 可以传多个领取,不传则不领取
+  LeagueGiftType type = 2;          // 联盟礼物类型 0: 同盟礼物 1: 联盟送礼
+  repeated uint32 gift_box_id = 3;  // 礼物宝箱ID 可以传多个,不传则不领取
+}
+
+// 响应领取联盟宝箱奖励
+message S2C_LEAGUE_GIFT_BOX_CLAIM {
+  ErrorCode errCode = 1;
+  repeated ItemInfo rewards = 2;        // 奖励物品
+}
+
+message  C2S_LEAGUE_GIFT_SETTINGS {
+  bool is_anonymous = 1;  // 是否匿名（布尔值）
+}
+
+message  S2C_LEAGUE_GIFT_SETTINGS {
+  ErrorCode errCode = 1;
+}

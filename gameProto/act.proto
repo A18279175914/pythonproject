@@ -1,0 +1,96 @@
+syntax = "proto3";
+package game;
+option go_package = ".;game";
+
+import "dtcommon.proto";
+import "game.proto";
+
+message S2C_ONLINE_REWARD_CANREWARD{
+    int32 rewardId = 1;
+}
+
+message C2S_ONLINE_REWARD{
+
+}
+
+
+message ONLINE_REWARD_DATA{
+    int32 rewardId = 1;
+    uint64 endTime = 2;
+}
+
+message S2C_ONLINE_REWARD{
+    ErrorCode errCode = 1; // 状态码
+    ONLINE_REWARD_DATA data = 2;
+}
+
+//七日签到
+enum SignStatus {
+    SIGN_STATUS_UNSIGNED = 0;     // 未签到
+    SIGN_STATUS_SIGNED = 1;       // 已签到
+}
+message SignInfo{
+    int32 day = 1; // 天数
+    SignStatus stauts = 2; // 签到状态
+}
+message C2S_SEVEN_SIGN{}
+message S2C_SEVEN_SIGN{
+    ErrorCode errCode = 1; // 状态码
+    repeated SignInfo signInfo = 2;
+}
+
+//七日签到领奖
+message C2S_SEVEN_SIGN_REWARD{
+    repeated int32 day = 1;
+}
+message S2C_SEVEN_SIGN_REWARD{
+    ErrorCode errCode = 1; // 状态码
+    repeated ItemInfo items = 2; // 奖励道具
+}
+
+// 战力任务
+enum PowerTaskStatus {
+    POWER_TASK_UNFINISHED = 0; // 待完成
+    POWER_TASK_FINISHED = 1;   // 待领取
+    POWER_TASK_RECEIVED = 2;   // 已领取
+}
+message PowerTaskInfo{
+    int32 taskId = 1; // 任务id
+    PowerTaskStatus stauts = 2; // 任务状态
+}
+//傲视群雄任务页信息
+message C2S_PRIDE_TASK_INFO{}
+message S2C_PRIDE_TASK_INFO{
+    ErrorCode errCode = 1; // 状态码
+    int64  endTime = 2; // 活动结束时间戳
+    int64  power = 3; // 战力
+    repeated PowerTaskInfo taskList = 4;
+}
+
+//傲视群雄领取任务奖励
+message C2S_PRIDE_TASK_REWARD{
+    int32 taskId = 1; // 任务id
+}
+message S2C_PRIDE_TASK_REWARD{
+    ErrorCode errCode = 1; // 状态码
+    repeated ItemInfo items = 2; // 奖励道具
+}
+
+message RankInfo{
+    int32 rand = 1; // 排名 -1 代表未上榜 排名100+
+    string leagueName = 2; // 联盟名称
+    string name = 3; // 名称
+    string face = 4; // 头像
+    int64  power = 5; // 战力
+}
+//傲视群雄排行榜
+message C2S_PRIDE_RANK_INFO{
+    int32 start = 1;// 开始排名 第一页为0
+}
+message S2C_PRIDE_RANK_INFO{
+    ErrorCode errCode = 1; // 状态码
+    int64  endTime = 2; // 活动结束时间戳
+    bool hasNext = 3;// 是否还有下一页数据
+    repeated RankInfo rankList = 5; // 排行榜列表
+    RankInfo rankInfo = 6; // 玩家排行榜信息
+}

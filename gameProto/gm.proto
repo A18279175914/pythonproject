@@ -1,0 +1,62 @@
+syntax = "proto3";
+package game;
+option go_package = ".;game";
+
+import "dtcommon.proto";
+import "surgeon.proto";
+
+message C2S_GM_LV_UP{
+    int32 type = 1; // 1 是建筑 2 是工具
+    int32 id = 2; // 建筑id
+    int32 tooltype = 3; //工具类型
+    bytes body = 4;
+}
+
+message S2C_GM_LV_UP{
+    ErrorCode errCode = 1; // 状态码
+    int32 type = 2; // 1 是建筑 2 是工具
+    int32 id = 3; // 建筑id
+    int32 tooltype = 4; // 工具类型
+    int32 level = 5; // 升级后等级
+}
+
+message C2S_GM_SURGEON_ADD{
+    int32 type = 1; // 1 是军医所伤兵 2 是预备役士兵 3 是后备役士兵
+    repeated SoliderInfo soliders = 2; // 增加的士兵信息
+}
+
+
+message S2C_GM_SURGEON_ADD{
+    ErrorCode errCode = 1; // 状态码
+    repeated SoliderInfo soliders = 2; // 增加的士兵信息
+}
+
+message C2S_GM_UPDATE_POWER{
+    int64 uid = 1; // 玩家ID
+    int64 power = 2; // 修改的战力 正数增加,负数减少
+}
+
+message S2C_GM_UPDATE_POWER{
+    ErrorCode errCode = 1; // 状态码
+}
+
+message C2S_GM{
+    int32 gmType = 1;//gm gmType
+    bytes body = 2;// gm接口的
+}
+
+message C2S_GM_LEAGUE_GIFT_BOX{
+    int32 boxId = 1; // 宝箱ID
+    string username = 2; // 用户名
+}
+
+message S2C_GM_LEAGUE_GIFT_BOX{
+    ErrorCode errCode = 1; // 状态码
+}
+
+enum GmType{
+    CRUSADE_TYPE = 0;// 讨伐战斗gm接口，请求参数是C2S_CRUSADE_RES结构体的序列化[]byte
+    UPDATE_POWER_TYPE = 1;// 战力修改gm接口，请求参数是C2S_GM_UPDATE_POWER结构体的序列化[]byte
+    LEAGUE_GIFT_BOX_TYPE = 2;// 联盟礼物宝箱gm接口，请求参数是C2S_GM_LEAGUE_GIFT_BOX结构体的序列化[]byte
+
+}

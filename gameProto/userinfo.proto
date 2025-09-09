@@ -1,0 +1,117 @@
+syntax = "proto3";
+package game;
+option go_package = ".;game";
+
+import "dtcommon.proto";
+
+enum GenderType {
+  FEMALE = 0;             // 女
+  MALE = 1;               // 男
+  GENDER_UNSPECIFIED = 2; // 不公开
+}
+
+message C2S_USERINFO{}
+message S2C_USERINFO{
+  ErrorCode errCode = 1;  //状态码
+  string name = 2;        //名称
+  string gender = 3;      //性别
+  string alliance = 4;    //联盟
+  int64 id = 5;
+  int32 svid = 6;         // 区服id
+  int64 power = 7;        //战力
+  int32 stamina = 8;      //体力
+  int32 frameId = 9;      //头像框id
+}
+
+message C2S_USERINFO_UPDATE{
+  string name = 1;
+  GenderType genderType = 2;
+  string openId = 3; // openId
+}
+message S2C_USERINFO_UPDATE{
+  ErrorCode errCode = 1; // 状态码
+}
+
+message C2S_FACE_UPDATE{
+  ErrorCode errCode = 1; // 状态码
+  string openId = 2; // openId
+  int32  faceId = 3; // 头像id -1 微信头像 其他id读英雄配置
+  string  encryptedData = 4; //加密用户数据 非微信头像可传空
+  string  iv = 5; // 初始向量 非微信头像可传空
+}
+
+message S2C_FACE_UPDATE{
+  ErrorCode errCode = 1; // 状态码
+  string face = 2; // 头像地址
+}
+
+message C2S_FACE_LIST{}
+message S2C_FACE_LIST{
+  ErrorCode errCode = 1; // 状态码
+  int32  inUseFaceId = 2; // 当前使用的头像id -1 微信头像 其他id读英雄配置
+  repeated int32 unlockedFaceIds = 3; // 已解锁的头像ID列表
+}
+
+// 角色列表
+message C2S_CHARACTER_LIST{}
+enum FollowStatus {
+  FOLLOW_NONE = 0;   // 未关注
+  FOLLOWED = 1;      // 已关注
+}
+message GharacterList{
+  int32 id = 1;           // 角色id
+  int32 svid = 2;         // 区服id
+  string name = 3;        // 名称
+  int64 power = 4;        // 战力
+  string face = 5;        // 头像地址
+  int32 level = 6;        // 神针等级
+  FollowStatus followStatus = 7;      //关注状态
+}
+message S2C_CHARACTER_LIST{
+  ErrorCode errCode = 1; // 状态码
+  repeated GharacterList gharacterList = 3; //角色列表
+}
+
+// 关注角色
+message C2S_CHARACTER_FOLLOW{
+  int32 id = 1;           // 角色id
+}
+message S2C_CHARACTER_FOLLOW{
+  ErrorCode errCode = 1; // 状态码
+}
+
+// 区服列表
+message C2S_GAME_SERVER_LIST{}
+message GameServerList{
+  int32 svid = 1;         // 区服id
+  int32 regTime = 2;      // 注册倒计时(秒)
+  int32 regNum = 3;      //  已注册角色数量
+}
+message S2C_GAME_SERVER_LIST{
+  ErrorCode errCode = 1; // 状态码
+  repeated GameServerList gameServerList = 2; // 已解锁的头像ID列表
+}
+
+// 获取设置
+message C2S_SETTINGS_GET{}
+message S2C_SETTINGS_GET{
+  ErrorCode errCode = 1; // 状态码
+  bool isDefault = 2;        // 是否默认设置
+  int32 MusicVolume = 3;        // 音乐音量 0-100
+  int32 SoundEffectVolume = 4;      // 音效音量 0-100
+  bool ResourceBubbleEnabled = 5;   // 资源生产气泡开关
+  bool HighFpsModeEnabled = 6;  // 高帧率模式开关
+  bool VibrationEnabled = 7; // 振动开关
+}
+
+// 修改设置
+message C2S_SETTINGS_SET{
+  int32 MusicVolume = 1;        // 音乐音量 0-100
+  int32 SoundEffectVolume = 2;      // 音效音量 0-100
+  bool ResourceBubbleEnabled = 3;   // 资源生产气泡开关
+  bool HighFpsModeEnabled = 4;  // 高帧率模式开关
+  bool VibrationEnabled = 5; // 振动开关
+}
+message S2C_SETTINGS_SET{
+  ErrorCode errCode = 1; // 状态码
+}
